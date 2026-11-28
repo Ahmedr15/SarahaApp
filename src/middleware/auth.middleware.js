@@ -1,6 +1,7 @@
 import { errorResponse } from "../Utils/error.response.js"
 import { userModel } from "../DB/Model/user.model.js"
 import  jwt  from 'jsonwebtoken';
+import { StatusCodes } from "http-status-codes";
 
 
 export const auth = async (req, res, next) => {
@@ -32,5 +33,15 @@ export const decodeToken = async ({ authorization, tokenType })=>{
     }
     return{
         user
+    }
+}
+
+
+export const authorizationUser=(...roles)=>{
+    return async(req,res,next)=>{
+        if(!roles.includes(req.user.role)){
+            errorResponse({msg:"Unauthorized",statuscode:StatusCodes.UNAUTHORIZED})
+        }
+        next()
     }
 }

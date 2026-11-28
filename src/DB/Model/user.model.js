@@ -2,6 +2,7 @@ import { model, Schema } from "mongoose";
 import { genderEnum, providerEnum, roleEnum } from "../../Modules/User/user.type.js";
 import { errorResponse } from './../../Utils/error.response.js';
 import { StatusCodes } from 'http-status-codes';
+import {encryption,decryption} from '../../Utils/Security/encryption.js'
 const userSchema = new Schema(
     {
     firstName: {
@@ -17,7 +18,13 @@ const userSchema = new Schema(
         required: true
     },
     phone:{
-        type:String
+        type:String,
+        set(value){
+            return encryption(value)
+        },
+        get(value){
+            return decryption(value)
+        }
     },
     password: {
         type: String,

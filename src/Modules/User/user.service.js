@@ -3,6 +3,7 @@ import { errorResponse } from "../../Utils/error.response.js";
 import { userModel } from './../../DB/Model/user.model.js';
 import { decodeToken } from "../../middleware/auth.middleware.js";
 import jwt from "jsonwebtoken"
+import { createHash,compareHash } from "../../Utils/Security/hash.js";
 
 
 export const signUpService = async ({ fullName, email, password, bio, gender, phone, age, userName }) => {
@@ -16,7 +17,7 @@ export const signUpService = async ({ fullName, email, password, bio, gender, ph
             statuscode: StatusCodes.BAD_REQUEST
         })
     }
-    const user = await userModel.create({ fullName, email, password, bio, gender, phone, age, userName })
+    const user = await userModel.create({ fullName, email, password:await createHash(password), bio, gender, phone, age, userName })
     return {
         data: {
             user
@@ -33,7 +34,7 @@ export const loginService = async (userData) => {
     if (!user) {
         errorResponse({ msg: "In valid credentials", statuscode: StatusCodes.NOT_FOUND })
     }
-    if (user.password != userData.password) {
+    if (!await compareHash(userData.password,user.password)) {
         errorResponse({ msg: "In valid credentials", statuscode: StatusCodes.NOT_FOUND })
     }
     const accessToken = jwt.sign({

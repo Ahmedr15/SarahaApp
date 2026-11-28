@@ -3,6 +3,10 @@ import { Router } from "express"
 import { StatusCodes } from "http-status-codes"
 import { successResponse } from './../../Utils/success.response.js';
 import { auth } from "../../middleware/auth.middleware.js";
+import { authorizationUser } from './../../middleware/auth.middleware.js';
+import { roleEnum } from "./user.type.js";
+import { signupSchema } from './user.validation.js';
+import { validationUser } from "../../middleware/validation.middleware.js";
 
 export const routes = {
     base: "/users",
@@ -14,7 +18,7 @@ export const routes = {
 export const router = Router()
 
 
-router.post(routes.signUp, async (req, res) => {
+router.post(routes.signUp,validationUser(signupSchema), async (req, res) => {
     const { data } = await userServices.signUpService(req.body)
     return successResponse({
         msg: "New user created",
@@ -34,7 +38,7 @@ router.post(routes.login, async (req, res) => {
     })
 })
 
-router.get(routes.profile, auth, (req, res) => {
+router.get(routes.profile, auth,authorizationUser(roleEnum.user,roleEnum.admin), (req, res) => {
     const user = req.user
     successResponse({ res, data: { user } })
 })
