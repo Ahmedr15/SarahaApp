@@ -31,6 +31,9 @@ export const decodeToken = async ({ authorization, tokenType })=>{
     if (!user) {
         errorResponse({ msg: "User not found", statuscode: StatusCodes.NOT_FOUND })
     }
+    if(!user.confirmedAt){
+        errorResponse({msg:"Confirm first",statuscode:StatusCodes.UNAUTHORIZED})
+    }
     return{
         user
     }
