@@ -9,7 +9,6 @@ const otpSchema = new Schema({
         type: String,
         required: true,
         minLength: 7,
-        maxLength: 7
     },
     expiresIn: {
         type: Date,
@@ -72,7 +71,7 @@ const userSchema = new Schema(
             type: String,
             required: true
         },
-        otp:otpSchema,
+        //otp:otpSchema,
         confirmedAt: Date,
         blockedAt: Date
     }, {

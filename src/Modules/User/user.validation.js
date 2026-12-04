@@ -11,8 +11,12 @@ export const signupSchema = {
         userName: zod.string(),
         password: zod.string().min(6),
         gender: zod.enum(genderEnum).optional(),
-        bio: zod.string().optional()
+        bio: zod.string().optional(),
+        confirmPassword:zod.string()
 
+    }).refine((arg)=>arg.password==arg.confirmPassword,{
+        error:"Password mismatch",
+        path:["Password","ConfirmPassword"]
     })
     //,
     // query:zod.strictObject({

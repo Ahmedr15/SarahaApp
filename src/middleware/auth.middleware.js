@@ -2,11 +2,14 @@ import { errorResponse } from "../Utils/error.response.js"
 import { userModel } from "../DB/Model/user.model.js"
 import  jwt  from 'jsonwebtoken';
 import { StatusCodes } from "http-status-codes";
+import { redisClient } from "../DB/redis.connection.js";
+import { userSessionJwtIdKey } from "../Utils/redisServices.js";
 
 
 export const auth = async (req, res, next) => {
-    const{user}=await decodeToken({authorization:req.headers.authorization})
+    const{user,jti}=await decodeToken({authorization:req.headers.authorization})
     req.user = user
+    req.jti=jti
     next()
 }
 
@@ -34,8 +37,17 @@ export const decodeToken = async ({ authorization, tokenType })=>{
     if(!user.confirmedAt){
         errorResponse({msg:"Confirm first",statuscode:StatusCodes.UNAUTHORIZED})
     }
+    const {jti}=payload
+    if(!jti){
+        errorResponse({msg:"In valid token",statuscode:StatusCodes.BAD_REQUEST})
+    }
+    const redisJTI=await redisClient.get(userSessionJwtIdKey(user._id,jti))
+    if(!redisJTI){
+        errorResponse({msg:"You are logged out",statuscode:StatusCodes.NOT_FOUND})
+    }
     return{
-        user
+        user,
+        jti
     }
 }
 
